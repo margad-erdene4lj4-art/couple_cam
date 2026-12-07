@@ -1,0 +1,2363 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>✦ Couple Cam ✦ — Christmas Photobooth</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=JetBrains+Mono:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --pine-deep: #0d1f18;
+      --pine-darker: #08140f;
+      --pine-card: rgba(19, 42, 33, 0.78);
+      --gold: #e8c97a;
+      --gold-dim: rgba(232, 201, 122, 0.35);
+      --cranberry: #9e2a2b;
+      --cranberry-hover: #832021;
+      --cream: #fdfbf7;
+      --cream-paper: #fbf7ef;
+      --text-light: #fdfbf7;
+      --text-muted: rgba(253, 251, 247, 0.74);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 15%, var(--pine-deep) 0%, var(--pine-darker) 100%);
+      color: var(--text-light);
+      font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .font-script { font-family: 'Great Vibes', 'Playfair Display', Georgia, cursive; }
+    .font-serif { font-family: 'Playfair Display', Georgia, serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* Non-blocking Snowfall Canvas */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    /* Camera Flash Overlay */
+    #flash-overlay {
+      position: fixed;
+      inset: 0;
+      background: #fffdf8;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 95;
+    }
+    .flash-active {
+      animation: shutterFlash 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes shutterFlash {
+      0% { opacity: 0.9; }
+      100% { opacity: 0; }
+    }
+
+    /* Top Fairy Lights & Header */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(11, 27, 21, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--gold-dim);
+    }
+
+    .fairy-wire {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      height: 14px;
+      padding: 0 10px;
+      background: rgba(0, 0, 0, 0.25);
+      border-bottom: 1px solid rgba(232, 201, 122, 0.16);
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .fairy-bulb {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      animation: bulbTwinkle 2.6s infinite ease-in-out;
+    }
+    .fairy-bulb:nth-child(3n+1) { background: #e8c97a; box-shadow: 0 0 8px #e8c97a; animation-delay: 0s; }
+    .fairy-bulb:nth-child(3n+2) { background: #d64545; box-shadow: 0 0 8px #d64545; animation-delay: 0.85s; }
+    .fairy-bulb:nth-child(3n+3) { background: #52b788; box-shadow: 0 0 8px #52b788; animation-delay: 1.7s; }
+
+    @keyframes bulbTwinkle {
+      0%, 100% { opacity: 0.45; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.18); }
+    }
+
+    .header-bar {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .brand-main {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      line-height: 1;
+    }
+
+    .brand-script {
+      font-family: 'Great Vibes', 'Playfair Display', Georgia, cursive;
+      font-size: clamp(1.9rem, 4.2vw, 2.45rem);
+      color: var(--cream);
+      text-shadow: 0 2px 12px rgba(232, 201, 122, 0.35);
+    }
+
+    .brand-star {
+      color: var(--gold);
+      font-size: 0.95rem;
+    }
+
+    .brand-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.16em;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    .utility-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .util-btn {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--gold-dim);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--cream);
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.18s ease;
+    }
+    .util-btn:hover {
+      background: rgba(232, 201, 122, 0.18);
+      border-color: var(--gold);
+    }
+    .util-btn.on {
+      background: rgba(232, 201, 122, 0.22);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    /* Main Workspace Grid */
+    .booth-layout {
+      position: relative;
+      z-index: 10;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 20px 16px 24px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    @media (min-width: 1024px) {
+      .booth-layout {
+        grid-template-columns: 1fr auto 1fr;
+        padding: 28px 28px 24px;
+        gap: 32px;
+      }
+    }
+
+    .glass-panel {
+      background: var(--pine-card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--gold-dim);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Editable Headlines */
+    .editable-heading {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 800;
+      font-size: clamp(2rem, 3.8vw, 2.95rem);
+      line-height: 1.02;
+      color: var(--cream);
+      margin: 6px 0 10px;
+      padding: 4px 6px;
+      margin-left: -6px;
+      border-radius: 10px;
+      outline: none;
+      transition: background 0.2s ease;
+    }
+    .editable-heading:focus {
+      background: rgba(232, 201, 122, 0.14);
+      box-shadow: 0 0 0 1px var(--gold-dim);
+    }
+
+    .editable-quote {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 800;
+      font-size: clamp(1.75rem, 3.2vw, 2.4rem);
+      line-height: 1.06;
+      color: var(--cream);
+      margin: 6px 0 12px;
+      padding: 4px 6px;
+      margin-left: -6px;
+      border-radius: 10px;
+      outline: none;
+      white-space: pre-line;
+      transition: background 0.2s ease;
+    }
+    .editable-quote:focus {
+      background: rgba(232, 201, 122, 0.14);
+      box-shadow: 0 0 0 1px var(--gold-dim);
+    }
+
+    /* Side Switcher Tabs */
+    .side-switcher {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 5px;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(232, 201, 122, 0.18);
+      margin-bottom: 14px;
+    }
+
+    .side-btn {
+      padding: 10px 10px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .side-btn.active {
+      background: var(--gold);
+      color: #0d1f18;
+      box-shadow: 0 4px 14px rgba(232, 201, 122, 0.35);
+    }
+
+    /* Primary & Secondary Action Buttons */
+    .btn-primary-cranberry {
+      width: 100%;
+      padding: 14px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 15px;
+      background: var(--cranberry);
+      color: var(--cream);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(158, 42, 43, 0.45);
+      transition: transform 0.14s ease, background 0.15s ease;
+    }
+    .btn-primary-cranberry:hover { background: var(--cranberry-hover); }
+    .btn-primary-cranberry:active { transform: scale(0.98); }
+    .btn-primary-cranberry:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 9px;
+    }
+
+    .btn-deck {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--gold-dim);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--cream);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+    }
+    .btn-deck:hover {
+      background: rgba(232, 201, 122, 0.16);
+      border-color: var(--gold);
+    }
+
+    .deck-options {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(232, 201, 122, 0.16);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.73rem;
+    }
+
+    .pill-toggle-group {
+      display: inline-flex;
+      background: rgba(0, 0, 0, 0.28);
+      padding: 3px;
+      border-radius: 9px;
+      gap: 2px;
+    }
+    .pill-opt {
+      border: none;
+      padding: 4px 9px;
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      color: var(--text-muted);
+    }
+    .pill-opt.active {
+      background: var(--gold);
+      color: #0d1f18;
+    }
+
+    /* Camera Zoom & Framing Controls */
+    .zoom-control-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(232, 201, 122, 0.22);
+    }
+    .zoom-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 0.72rem;
+    }
+    .zoom-presets {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+    .zoom-preset-btn {
+      padding: 5px 4px;
+      border-radius: 8px;
+      border: 1px solid var(--gold-dim);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--cream);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .zoom-preset-btn.active {
+      background: var(--gold);
+      color: #0d1f18;
+      border-color: var(--gold);
+    }
+    .zoom-slider {
+      width: 100%;
+      accent-color: var(--gold);
+      cursor: pointer;
+      height: 5px;
+    }
+
+    /* Center Strip Column */
+    .strip-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tap-hint-badge {
+      margin-bottom: 12px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(232, 201, 122, 0.14);
+      border: 1px solid var(--gold-dim);
+      color: var(--gold);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.05em;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ff6b6b;
+      box-shadow: 0 0 8px #ff6b6b;
+      animation: dotPulse 1.5s infinite;
+    }
+    @keyframes dotPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.4); }
+    }
+
+    /* 2x4 Photo Strip Container */
+    .photo-strip-outer {
+      position: relative;
+      width: min(92vw, 356px);
+      padding: 20px 18px 16px;
+      border-radius: 10px;
+      user-select: none;
+      transition: background 0.28s ease, color 0.28s ease;
+      box-shadow:
+        0 28px 65px rgba(0, 0, 0, 0.55),
+        0 0 0 1px rgba(232, 201, 122, 0.28);
+    }
+
+    /* Theme 1: Ivory Gold */
+    .strip-theme-ivory {
+      background: linear-gradient(180deg, #fbf7ef 0%, #f4ecdc 100%);
+      color: #132a21;
+    }
+
+    /* Theme 2: Candy Ribbon */
+    .strip-theme-candy {
+      background: repeating-linear-gradient(
+        -45deg,
+        #fbf7ef 0px,
+        #fbf7ef 10px,
+        #9e2a2b 10px,
+        #9e2a2b 18px,
+        #fbf7ef 18px,
+        #fbf7ef 26px,
+        #d4af37 26px,
+        #d4af37 30px
+      );
+      color: #132a21;
+    }
+
+    /* Theme 3: Velvet Pine */
+    .strip-theme-pine {
+      background: linear-gradient(165deg, #132a21 0%, #0a1812 100%);
+      color: #f3dfb0;
+    }
+
+    .gold-double-border {
+      position: absolute;
+      inset: 8px;
+      border: 1.5px solid rgba(212, 175, 55, 0.85);
+      border-radius: 6px;
+      pointer-events: none;
+      z-index: 12;
+      box-shadow: inset 0 0 0 3px transparent, inset 0 0 0 4px rgba(212, 175, 55, 0.35);
+    }
+
+    .ornament-star {
+      position: absolute;
+      font-size: 11px;
+      color: #d4af37;
+      line-height: 1;
+    }
+    .ornament-star.tl { top: -6px; left: -5px; }
+    .ornament-star.tr { top: -6px; right: -5px; }
+    .ornament-star.bl { bottom: -6px; left: -5px; }
+    .ornament-star.br { bottom: -6px; right: -5px; }
+
+    .strip-inner-mat {
+      position: relative;
+      z-index: 10;
+      border-radius: 7px;
+    }
+    .strip-theme-candy .strip-inner-mat {
+      background: #fbf7ef;
+      padding: 8px;
+      border: 1px solid rgba(212, 175, 55, 0.65);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+    }
+
+    .slots-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 8px;
+      border-radius: 7px;
+      background: #0d1d17;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+    }
+    .strip-theme-pine .slots-grid {
+      background: #060f0b;
+    }
+
+    /* 3:4 Aspect Ratio Photo Slot */
+    .slot-cell {
+      position: relative;
+      aspect-ratio: 3 / 4;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #10241c;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+
+    .slot-cell img,
+    .slot-cell canvas {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Live Preview & Image Filters */
+    .flt-color { filter: contrast(104%) saturate(110%) brightness(102%); }
+    .flt-warm { filter: contrast(106%) saturate(118%) sepia(16%) brightness(104%); }
+    .flt-dreamy { filter: contrast(94%) brightness(108%) saturate(116%) sepia(8%); }
+    .flt-vintage { filter: sepia(36%) contrast(108%) brightness(98%) saturate(88%); }
+    .flt-bw { filter: grayscale(100%) contrast(124%) brightness(103%); }
+
+    /* Film Developing Animation */
+    .film-develop {
+      animation: filmFadeIn 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes filmFadeIn {
+      0% { opacity: 0.15; transform: scale(1.06); filter: brightness(1.55) blur(4px); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    /* Active Viewfinder Corners */
+    .vf-frame {
+      position: absolute;
+      inset: 6px;
+      pointer-events: none;
+      z-index: 8;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .vf-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .vf-mark {
+      width: 11px;
+      height: 11px;
+      border-color: var(--gold);
+      border-style: solid;
+    }
+    .vf-mark.tl { border-width: 2px 0 0 2px; }
+    .vf-mark.tr { border-width: 2px 2px 0 0; }
+    .vf-mark.bl { border-width: 0 0 2px 2px; }
+    .vf-mark.br { border-width: 0 2px 2px 0; }
+
+    .vf-tag {
+      background: var(--cranberry);
+      color: var(--cream);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8px;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+
+    /* Inline Fallback Controls when Camera Unavailable */
+    .fallback-overlay {
+      position: relative;
+      z-index: 9;
+      padding: 8px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .fallback-mini-btn {
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--gold);
+      background: rgba(13, 31, 24, 0.9);
+      color: var(--cream);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .fallback-mini-btn:hover {
+      background: var(--cranberry);
+    }
+
+    /* Countdown Overlay */
+    .timer-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(13, 31, 24, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 14;
+    }
+    .timer-digit {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 3.2rem;
+      font-weight: 800;
+      color: var(--gold);
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.65);
+    }
+
+    .strip-bottom-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 4px 2px;
+      font-size: 0.66rem;
+    }
+
+    /* Theme Picker Pills */
+    .border-picker {
+      margin-top: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(19, 42, 33, 0.85);
+      border: 1px solid var(--gold-dim);
+    }
+
+    /* Right Panel */
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .chip-btn {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--gold-dim);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--cream);
+      font-family: inherit;
+      font-size: 0.68rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .chip-btn:hover {
+      background: rgba(232, 201, 122, 0.2);
+      border-color: var(--gold);
+    }
+
+    .filters-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+      margin-top: 8px;
+    }
+    .flt-btn {
+      padding: 8px 3px;
+      border-radius: 10px;
+      border: 1px solid var(--gold-dim);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--cream);
+      font-family: inherit;
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .flt-btn.active {
+      background: var(--gold);
+      color: #0d1f18;
+      border-color: var(--gold);
+    }
+
+    .btn-share-gold {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 15px;
+      border: 1.5px solid var(--gold);
+      background: rgba(232, 201, 122, 0.12);
+      color: var(--gold);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .btn-share-gold:hover {
+      background: rgba(232, 201, 122, 0.24);
+    }
+
+    .btn-download-cream {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 15px;
+      border: none;
+      background: var(--cream);
+      color: #0d1f18;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.35);
+      transition: transform 0.14s ease, background 0.15s ease;
+    }
+    .btn-download-cream:hover { background: #f3ead8; }
+    .btn-download-cream:active { transform: scale(0.98); }
+
+    /* Double-Tap Ripple & SNAP Badge */
+    .tap-ripple {
+      position: fixed;
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      border: 3px solid var(--gold);
+      background: radial-gradient(circle, rgba(232, 201, 122, 0.5), rgba(158, 42, 43, 0.2));
+      pointer-events: none;
+      z-index: 80;
+      animation: rippleExpand 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes rippleExpand {
+      0% { transform: translate(-50%, -50%) scale(0.3); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(2.2); opacity: 0; }
+    }
+
+    .snap-badge {
+      position: fixed;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--cranberry);
+      color: var(--cream);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border: 1px solid var(--gold);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+      pointer-events: none;
+      z-index: 81;
+      animation: snapFloat 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes snapFloat {
+      0% { transform: translate(-50%, -8px) scale(0.8); opacity: 0; }
+      25% { transform: translate(-50%, -36px) scale(1.05); opacity: 1; }
+      85% { transform: translate(-50%, -44px) scale(1); opacity: 1; }
+      100% { transform: translate(-50%, -54px) scale(0.95); opacity: 0; }
+    }
+
+    /* Modals */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 15, 11, 0.78);
+      backdrop-filter: blur(6px);
+      z-index: 70;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal-box {
+      background: #132a21;
+      border: 1.5px solid var(--gold);
+      border-radius: 22px;
+      max-width: 420px;
+      width: 100%;
+      padding: 20px;
+      color: var(--cream);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .preview-export-img {
+      width: 100%;
+      max-height: 46vh;
+      object-fit: contain;
+      border-radius: 12px;
+      border: 1px solid var(--gold-dim);
+      background: #08140f;
+      display: block;
+      margin: 0 auto 12px;
+      pointer-events: auto !important;
+      -webkit-touch-callout: default !important;
+      -webkit-user-select: auto !important;
+      user-select: auto !important;
+    }
+
+    /* Toast */
+    #toast-banner {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      background: #132a21;
+      color: var(--cream);
+      border: 1px solid var(--gold);
+      padding: 10px 18px;
+      border-radius: 14px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      gap: 8px;
+      max-width: 90vw;
+    }
+    #toast-banner.show { display: flex; }
+
+    /* Developer Footer */
+    .dev-footer {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: 10px 16px 30px;
+    }
+    .dev-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 18px;
+      border-radius: 999px;
+      background: rgba(19, 42, 33, 0.72);
+      border: 1px solid var(--gold-dim);
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 0.84rem;
+      color: var(--gold);
+      letter-spacing: 0.04em;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Non-blocking Snow & Flash -->
+  <canvas id="snow-canvas"></canvas>
+  <div id="flash-overlay"></div>
+
+  <!-- Header -->
+  <header class="top-header">
+    <div class="fairy-wire" aria-hidden="true">
+      <span class="fairy-bulb"></span><span class="fairy-bulb"></span><span class="fairy-bulb"></span>
+      <span class="fairy-bulb"></span><span class="fairy-bulb"></span><span class="fairy-bulb"></span>
+      <span class="fairy-bulb"></span><span class="fairy-bulb"></span><span class="fairy-bulb"></span>
+      <span class="fairy-bulb"></span><span class="fairy-bulb"></span><span class="fairy-bulb"></span>
+    </div>
+    <div class="header-bar">
+      <div class="brand-wrap">
+        <div class="brand-main">
+          <span class="brand-star">✦</span>
+          <span class="brand-script">Couple Cam</span>
+          <span class="brand-star">✦</span>
+        </div>
+        <span class="brand-sub">LONG-DISTANCE HOLIDAY PHOTOBOOTH</span>
+      </div>
+
+      <div class="utility-bar">
+        <button type="button" class="util-btn on" id="toggle-snow" onclick="toggleSnow()">❄️ Snow</button>
+        <button type="button" class="util-btn on" id="toggle-sound" onclick="toggleSound()">🔔 Sound</button>
+        <button type="button" class="util-btn on" id="toggle-mirror" onclick="toggleMirror()">⇄ Mirror</button>
+        <button type="button" class="util-btn" onclick="clearCurrentSide()">Clear Side</button>
+        <button type="button" class="util-btn" onclick="resetAll()">Reset All</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Booth Layout -->
+  <main class="booth-layout" id="booth-stage">
+
+    <!-- LEFT PANEL: Controls -->
+    <section class="glass-panel">
+      <div class="font-mono" style="font-size: 0.68rem; color: var(--gold); letter-spacing: 0.1em;">
+        🎄 SPLIT-SCREEN EDITION • 2×4 STRIP
+      </div>
+
+      <h1 class="editable-heading" id="left-caption" contenteditable="true" spellcheck="false">YOUR HALF IS WAITING</h1>
+
+      <p style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.5; margin: 0 0 14px;">
+        Дэлгэц дээр <strong>2 удаа хурдан товшиж (Double-Tap)</strong> эсвэл доорх товчоор зургаа дараад найз руугаа линкээ илгээгээрэй.
+      </p>
+
+      <!-- Side Switcher -->
+      <div class="side-switcher">
+        <button type="button" class="side-btn active" id="btn-side-left" onclick="switchSide('left')">
+          Left Half (0/4)
+        </button>
+        <button type="button" class="side-btn" id="btn-side-right" onclick="switchSide('right')">
+          Right Half (0/4)
+        </button>
+      </div>
+
+      <!-- Primary Shutter -->
+      <button type="button" class="btn-primary-cranberry" id="btn-shutter" onclick="triggerSingleCapture()">
+        <span>📸</span>
+        <span id="shutter-label">Take Photo (Slot 1/4)</span>
+      </button>
+
+      <!-- Secondary Actions -->
+      <div class="btn-grid-2">
+        <button type="button" class="btn-deck" id="btn-auto4" onclick="startFourShotAuto()">
+          <span>⏱️</span>
+          <span>4-Shot Auto</span>
+        </button>
+        <button type="button" class="btn-deck" onclick="openBatchUpload()">
+          <span>⬆️</span>
+          <span>Upload Photo</span>
+        </button>
+      </div>
+
+      <!-- Double-Tap Timer Option -->
+      <div class="deck-options">
+        <span style="color: var(--text-muted); font-weight: 600;">Double-Tap Mode:</span>
+        <div class="pill-toggle-group">
+          <button type="button" class="pill-opt active" id="dt-mode-instant" onclick="setTapTimerMode(false)">Instant</button>
+          <button type="button" class="pill-opt" id="dt-mode-3s" onclick="setTapTimerMode(true)">3s Timer</button>
+        </div>
+      </div>
+
+      <!-- Camera Zoom / Full-Body Framing Control -->
+      <div class="zoom-control-box">
+        <div class="zoom-header">
+          <span style="color: var(--text-muted); font-weight: 600;">🔭 Camera Framing (Zoom):</span>
+          <span class="font-mono" id="zoom-value-label" style="color: var(--gold); font-weight: 700;">0.75x (Wide)</span>
+        </div>
+        <div class="zoom-presets">
+          <button type="button" class="zoom-preset-btn" id="z-btn-065" onclick="setZoomLevel(0.65)">Wide 0.65x</button>
+          <button type="button" class="zoom-preset-btn" id="z-btn-100" onclick="setZoomLevel(1.0)">Normal 1.0x</button>
+          <button type="button" class="zoom-preset-btn" id="z-btn-140" onclick="setZoomLevel(1.4)">Close 1.4x</button>
+        </div>
+        <input type="range" id="zoom-slider" class="zoom-slider" min="0.55" max="2.0" step="0.05" value="0.75" oninput="setZoomLevel(parseFloat(this.value))" />
+      </div>
+    </section>
+
+    <!-- CENTER PANEL: 2x4 Photo Strip -->
+    <section class="strip-column">
+      <div class="tap-hint-badge">
+        <span class="live-dot"></span>
+        <span>DOUBLE-TAP ANYWHERE TO SNAP ✨</span>
+      </div>
+
+      <!-- Hidden Live Video Element -->
+      <video id="live-video" autoplay playsinline muted style="display: none;"></video>
+
+      <!-- Photo Strip -->
+      <div class="photo-strip-outer strip-theme-ivory" id="photo-strip">
+        <div class="gold-double-border">
+          <span class="ornament-star tl">✦</span>
+          <span class="ornament-star tr">✦</span>
+          <span class="ornament-star bl">✦</span>
+          <span class="ornament-star br">✦</span>
+        </div>
+
+        <div class="strip-inner-mat">
+          <div class="slots-grid" id="slots-grid">
+            <!-- 8 Slots dynamically injected -->
+          </div>
+
+          <div class="strip-bottom-bar">
+            <span class="font-mono" id="strip-footer-text" contenteditable="true" spellcheck="false" style="font-weight: 700; outline: none;">
+              COUPLE CAM • DEC 2026
+            </span>
+            <span class="font-serif" style="font-style: italic; font-weight: 800; font-size: 0.78rem;">
+              Holiday ✦
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Strip Border Theme Selector -->
+      <div class="border-picker">
+        <span class="font-mono" style="font-size: 0.62rem; color: var(--gold); padding: 0 4px;">BORDER:</span>
+        <button type="button" class="pill-opt active" id="theme-ivory" onclick="setStripTheme('ivory')">Ivory Gold</button>
+        <button type="button" class="pill-opt" id="theme-candy" onclick="setStripTheme('candy')">Candy Ribbon</button>
+        <button type="button" class="pill-opt" id="theme-pine" onclick="setStripTheme('pine')">Velvet Pine</button>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL: Dedication, Filters, Share & Download -->
+    <section class="glass-panel">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
+        <span class="font-mono" style="font-size: 0.68rem; color: var(--gold); letter-spacing: 0.08em;">
+          HOLIDAY DEDICATION
+        </span>
+        <span class="font-mono" id="total-count-badge" style="font-size: 0.7rem; font-weight: 700; color: var(--gold); background: rgba(232, 201, 122, 0.14); padding: 2px 8px; border-radius: 999px;">
+          0 / 8 PHOTOS
+        </span>
+      </div>
+
+      <h2 class="editable-quote" id="right-caption" contenteditable="true" spellcheck="false">ALL I WANT FOR CHRISTMAS IS YOU</h2>
+
+      <div class="preset-chips">
+        <button type="button" class="chip-btn" onclick="applyQuotePreset('ALL I WANT FOR CHRISTMAS IS YOU')">All I Want</button>
+        <button type="button" class="chip-btn" onclick="applyQuotePreset('LAST CHRISTMAS I GAVE YOU MY HEART')">Last Christmas</button>
+        <button type="button" class="chip-btn" onclick="applyQuotePreset('MERRY & BRIGHT TOGETHER')">Merry & Bright</button>
+        <button type="button" class="chip-btn" onclick="applyQuotePreset('WARM WISHES FROM AFAR')">Warm Wishes</button>
+      </div>
+
+      <!-- Color Filter Selector -->
+      <div style="padding-top: 12px; border-top: 1px solid rgba(232, 201, 122, 0.16);">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em;">COLOR FILTER</span>
+          <span class="font-mono" id="active-filter-name" style="font-size: 0.68rem; color: var(--gold);">COLOR</span>
+        </div>
+
+        <div class="filters-row">
+          <button type="button" class="flt-btn active" id="flt-color" onclick="setFilter('color')">Color</button>
+          <button type="button" class="flt-btn" id="flt-warm" onclick="setFilter('warm')">Holiday</button>
+          <button type="button" class="flt-btn" id="flt-dreamy" onclick="setFilter('dreamy')">Dreamy</button>
+          <button type="button" class="flt-btn" id="flt-vintage" onclick="setFilter('vintage')">Vintage</button>
+          <button type="button" class="flt-btn" id="flt-bw" onclick="setFilter('bw')">B&W</button>
+        </div>
+      </div>
+
+      <!-- Share & Download -->
+      <div style="display: flex; flex-direction: column; gap: 9px; margin-top: 16px;">
+        <button type="button" class="btn-share-gold" onclick="openShareModal()">
+          <span>💌</span>
+          <span>Send Link to Your Half</span>
+        </button>
+
+        <button type="button" class="btn-download-cream" onclick="exportPhotoStrip()">
+          <span>⬇️</span>
+          <span>Download Photo Strip (.PNG)</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Developer Footer -->
+  <footer class="dev-footer">
+    <div class="dev-badge">
+      <span>✦ Developer: Margad-Erdene ✦</span>
+    </div>
+  </footer>
+
+  <!-- Slot Edit Modal -->
+  <div class="modal-overlay" id="slot-modal" onclick="closeModal('slot-modal')">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <h3 class="font-serif" style="margin: 0; font-size: 1.25rem; color: var(--gold);" id="slot-modal-heading">Edit Frame</h3>
+        <button type="button" class="util-btn" onclick="closeModal('slot-modal')">✕</button>
+      </div>
+      <p style="font-size: 0.8rem; color: var(--text-muted); margin: 0 0 14px;">
+        Энэ зургийг дахин дарах, галерейгаас зураг оруулах эсвэл устгах боломжтой.
+      </p>
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <button type="button" class="btn-primary-cranberry" onclick="retakeChosenSlot()">
+          <span>📸</span>
+          <span>Retake This Frame</span>
+        </button>
+        <button type="button" class="btn-deck" style="padding: 12px;" onclick="uploadIntoChosenSlot()">
+          <span>⬆️</span>
+          <span>Upload Photo from Gallery</span>
+        </button>
+        <button type="button" class="btn-deck" style="padding: 12px;" onclick="demoShotIntoChosenSlot()">
+          <span>🎄</span>
+          <span>Use Festive Demo Shot</span>
+        </button>
+        <button type="button" class="btn-deck" style="padding: 12px; color: #ff8585;" onclick="clearChosenSlot()">
+          <span>🗑️</span>
+          <span>Clear Frame</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Share Link Modal -->
+  <div class="modal-overlay" id="share-modal" onclick="closeModal('share-modal')">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <h3 class="font-serif" style="margin: 0; font-size: 1.3rem; color: var(--gold);">Send Link to Your Half 💌</h3>
+        <button type="button" class="util-btn" onclick="closeModal('share-modal')">✕</button>
+      </div>
+      <p style="font-size: 0.78rem; color: var(--text-muted); line-height: 1.5; margin: 0 0 12px;">
+        Доорх линкийг хуулж найз руугаа илгээнэ үү. Найз тань линкээр нээхэд таны зургууд харагдаж, нөгөө талыг нь нөхөж авах боломжтой болно!
+      </p>
+      <div style="display: flex; gap: 6px; background: rgba(0,0,0,0.35); padding: 6px; border-radius: 12px; border: 1px solid var(--gold-dim);">
+        <input type="text" id="share-link-input" readonly class="font-mono" style="flex: 1; border: none; background: transparent; color: var(--cream); font-size: 0.72rem; outline: none; padding: 0 6px;" />
+        <button type="button" class="btn-primary-cranberry" style="width: auto; padding: 8px 14px; font-size: 0.72rem; border-radius: 9px;" onclick="copyShareLink()">
+          COPY
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Ready / Mobile Save Modal -->
+  <div class="modal-overlay" id="export-modal" onclick="closeModal('export-modal')">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <h3 class="font-serif" style="margin: 0; font-size: 1.25rem; color: var(--gold);">Your Photo Strip is Ready! 🎄</h3>
+        <button type="button" class="util-btn" onclick="closeModal('export-modal')">✕</button>
+      </div>
+      <p style="font-size: 0.76rem; color: var(--cream); background: rgba(232, 201, 122, 0.14); border: 1px solid var(--gold-dim); padding: 8px 10px; border-radius: 10px; line-height: 1.45; margin: 0 0 12px;">
+        Утас руу татаж байна. Хэрэв Instagram/Messenger хөтөч дээр автоматаар татагдахгүй бол доорх <strong>зураг дээр удаан дарж (Long-Press) "Save to Photos"</strong> хийнэ үү.
+      </p>
+      <img id="export-preview-img" class="preview-export-img" alt="Couple Cam Holiday Strip" />
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <button type="button" class="btn-primary-cranberry" onclick="shareExportedFile()">
+          <span>📤</span>
+          <span>Save / Share to Phone</span>
+        </button>
+        <button type="button" class="btn-download-cream" style="padding: 12px;" onclick="triggerBlobDownload()">
+          <span>⬇️</span>
+          <span>Download .PNG Again</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toast-banner">
+    <span id="toast-emoji">🎄</span>
+    <span id="toast-text">Ready!</span>
+  </div>
+
+  <!-- Hidden File Pickers -->
+  <input type="file" id="batch-picker" accept="image/*" multiple style="display: none;" onchange="handleBatchUpload(event)" />
+  <input type="file" id="single-picker" accept="image/*" style="display: none;" onchange="handleSingleUpload(event)" />
+
+  <script>
+    // =========================================================
+    // 1. STATE & CONSTANTS
+    // =========================================================
+    const state = {
+      activeSide: 'left',
+      left: [null, null, null, null],
+      right: [null, null, null, null],
+      targetSlotIndex: 0,
+      selectedModalSlot: { side: 'left', index: 0 },
+      filter: 'color',
+      stripTheme: 'ivory',
+      mirror: true,
+      snowEnabled: true,
+      soundEnabled: true,
+      tapTimerMode: false,
+      zoomLevel: 0.75,
+      cameraReady: false,
+      isBusy: false,
+      countdownValue: null,
+      countdownSlot: null,
+      justCapturedKey: null
+    };
+
+    const CSS_FILTERS = {
+      color: 'contrast(104%) saturate(110%) brightness(102%)',
+      warm: 'contrast(106%) saturate(118%) sepia(16%) brightness(104%)',
+      dreamy: 'contrast(94%) brightness(108%) saturate(116%) sepia(8%)',
+      vintage: 'sepia(36%) contrast(108%) brightness(98%) saturate(88%)',
+      bw: 'grayscale(100%) contrast(124%) brightness(103%)'
+    };
+
+    const FILTER_LABELS = {
+      color: 'COLOR',
+      warm: 'HOLIDAY WARM',
+      dreamy: 'DREAMY',
+      vintage: 'VINTAGE',
+      bw: 'B&W'
+    };
+
+    // =========================================================
+    // 2. SAFE WEB AUDIO CHIME & SHUTTER
+    // =========================================================
+    let audioCtx = null;
+    function playShutterChime() {
+      if (!state.soundEnabled) return;
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const freqs = [1046.5, 1318.5, 1567.98];
+        freqs.forEach((f, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, now + idx * 0.045);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.045);
+          gain.gain.exponentialRampToValueAtTime(0.07, now + idx * 0.045 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.045 + 0.35);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.045);
+          osc.stop(now + idx * 0.045 + 0.36);
+        });
+      } catch (e) {
+        // Ignore audio errors safely
+      }
+    }
+
+    function playBeep(high) {
+      if (!state.soundEnabled) return;
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(high ? 880 : 587.33, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.14);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.15);
+      } catch (e) {}
+    }
+
+    // =========================================================
+    // 3. LIGHTWEIGHT SNOWFALL ANIMATION
+    // =========================================================
+    function initSnow() {
+      const canvas = document.getElementById('snow-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let w = (canvas.width = window.innerWidth);
+      let h = (canvas.height = window.innerHeight);
+
+      window.addEventListener('resize', () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      });
+
+      const flakes = Array.from({ length: 46 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 1.2 + Math.random() * 2.4,
+        vy: 0.45 + Math.random() * 0.85,
+        vx: -0.25 + Math.random() * 0.5,
+        alpha: 0.25 + Math.random() * 0.55
+      }));
+
+      function drawSnow() {
+        ctx.clearRect(0, 0, w, h);
+        if (state.snowEnabled) {
+          for (const f of flakes) {
+            f.y += f.vy;
+            f.x += f.vx;
+            if (f.y > h + 6) { f.y = -6; f.x = Math.random() * w; }
+            if (f.x > w + 6) f.x = -6;
+            if (f.x < -6) f.x = w + 6;
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(253, 251, 247, ${f.alpha})`;
+            ctx.fill();
+          }
+        }
+        requestAnimationFrame(drawSnow);
+      }
+      requestAnimationFrame(drawSnow);
+    }
+
+    // =========================================================
+    // 4. CAMERA INITIALIZATION & LIVE PREVIEW LOOP
+    // =========================================================
+    const videoEl = document.getElementById('live-video');
+
+    async function initCamera() {
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          state.cameraReady = false;
+          renderGrid();
+          return;
+        }
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: 'user',
+            width: { ideal: 1280 },
+            height: { ideal: 720 },
+            aspectRatio: { ideal: 1.333 }
+          },
+          audio: false
+        });
+
+        // Attempt widest hardware zoom if the camera track supports it
+        try {
+          const track = stream.getVideoTracks()[0];
+          if (track && typeof track.getCapabilities === 'function') {
+            const caps = track.getCapabilities();
+            if (caps && caps.zoom && typeof caps.zoom.min === 'number') {
+              await track.applyConstraints({ advanced: [{ zoom: Math.min(1, caps.zoom.min) }] });
+            }
+          }
+        } catch (zoomErr) {
+          // Hardware zoom constraint optional; fallback to digital framing
+        }
+
+        videoEl.srcObject = stream;
+        await videoEl.play();
+        state.cameraReady = true;
+        renderGrid();
+        startLivePreviewLoop();
+      } catch (err) {
+        state.cameraReady = false;
+        renderGrid();
+      }
+    }
+
+    function startLivePreviewLoop() {
+      function tick() {
+        if (state.cameraReady && videoEl.readyState >= 2) {
+          const activeCanvas = document.getElementById('active-live-canvas');
+          if (activeCanvas) {
+            const cw = activeCanvas.width;
+            const ch = activeCanvas.height;
+            const ctx = activeCanvas.getContext('2d');
+            drawVideoWithZoom(ctx, videoEl, cw, ch, state.mirror, state.zoomLevel);
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    // Smart Zoom & Framing Renderer:
+    // - zoom < 1.0: Wide/Full-Body mode (scales down smoothly with ambient blurred backdrop so full torso/arms fit)
+    // - zoom >= 1.0: Center crop scaled by zoomLevel
+    function drawVideoWithZoom(ctx, source, targetW, targetH, mirror, zoom = 1.0) {
+      const sw = source.videoWidth || source.naturalWidth || source.width;
+      const sh = source.videoHeight || source.naturalHeight || source.height;
+      if (!sw || !sh) return;
+
+      ctx.save();
+      ctx.fillStyle = '#0b1913';
+      ctx.fillRect(0, 0, targetW, targetH);
+
+      if (zoom < 1.0) {
+        // 1. Soft blurred ambient backdrop fill so wide framing looks like a studio frame
+        ctx.save();
+        ctx.filter = 'blur(16px) brightness(0.45)';
+        drawVideoCover(ctx, source, targetW, targetH, mirror);
+        ctx.restore();
+
+        // 2. Fit full camera sensor inside target area scaled by zoom ratio
+        const containScale = Math.min(targetW / sw, targetH / sh);
+        const fitW = sw * containScale;
+        const fitH = sh * containScale;
+        const t = Math.max(0, Math.min(1, (zoom - 0.55) / 0.45));
+        const coverScale = Math.max(targetW / sw, targetH / sh);
+        const finalScale = containScale + (coverScale - containScale) * (t * 0.45);
+
+        const drawW = sw * finalScale;
+        const drawH = sh * finalScale;
+        const dx = (targetW - drawW) / 2;
+        const dy = (targetH - drawH) / 2;
+
+        if (mirror) {
+          ctx.translate(targetW, 0);
+          ctx.scale(-1, 1);
+        }
+        ctx.drawImage(source, 0, 0, sw, sh, dx, dy, drawW, drawH);
+      } else {
+        // Standard cover crop with center zoom >= 1.0
+        const sourceRatio = sw / sh;
+        const targetRatio = targetW / targetH;
+        let baseW = sw;
+        let baseH = sh;
+
+        if (sourceRatio > targetRatio) {
+          baseW = sh * targetRatio;
+        } else {
+          baseH = sw / targetRatio;
+        }
+
+        const cropW = baseW / zoom;
+        const cropH = baseH / zoom;
+        const sx = (sw - cropW) / 2;
+        const sy = (sh - cropH) / 2;
+
+        if (mirror) {
+          ctx.translate(targetW, 0);
+          ctx.scale(-1, 1);
+        }
+        ctx.drawImage(source, sx, sy, cropW, cropH, 0, 0, targetW, targetH);
+      }
+
+      ctx.restore();
+    }
+
+    // Object-fit: cover helper for uploaded images & thumbnails
+    function drawVideoCover(ctx, source, targetW, targetH, mirror) {
+      const sw = source.videoWidth || source.naturalWidth || source.width;
+      const sh = source.videoHeight || source.naturalHeight || source.height;
+      if (!sw || !sh) return;
+
+      const sourceRatio = sw / sh;
+      const targetRatio = targetW / targetH;
+      let sx = 0, sy = 0, sWidth = sw, sHeight = sh;
+
+      if (sourceRatio > targetRatio) {
+        sWidth = sh * targetRatio;
+        sx = (sw - sWidth) / 2;
+      } else {
+        sHeight = sw / targetRatio;
+        sy = (sh - sHeight) / 2;
+      }
+
+      ctx.save();
+      if (mirror) {
+        ctx.translate(targetW, 0);
+        ctx.scale(-1, 1);
+      }
+      ctx.drawImage(source, sx, sy, sWidth, sHeight, 0, 0, targetW, targetH);
+      ctx.restore();
+    }
+
+    // =========================================================
+    // 5. CAPTURE, DEMO SHOT & UPLOAD HANDLERS
+    // =========================================================
+    function generateHolidayDemoShot(slotIdx) {
+      const c = document.createElement('canvas');
+      c.width = 600;
+      c.height = 800;
+      const ctx = c.getContext('2d');
+
+      const palettes = [
+        ['#1b4332', '#9e2a2b', '🎄 MERRY & BRIGHT'],
+        ['#7f1d1d', '#b45309', '✨ WARM WISHES'],
+        ['#0f2922', '#1e40af', '❄️ WINTER MAGIC'],
+        ['#4c1d95', '#9e2a2b', '🎁 COUPLE CAM 2026']
+      ];
+      const [c1, c2, label] = palettes[slotIdx % palettes.length];
+      const grad = ctx.createLinearGradient(0, 0, 600, 800);
+      grad.addColorStop(0, c1);
+      grad.addColorStop(1, c2);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 600, 800);
+
+      // Bokeh lights
+      for (let i = 0; i < 22; i++) {
+        ctx.beginPath();
+        ctx.arc(Math.random() * 600, Math.random() * 800, 14 + Math.random() * 34, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(232, 201, 122, ${0.08 + Math.random() * 0.22})`;
+        ctx.fill();
+      }
+
+      ctx.strokeStyle = 'rgba(232, 201, 122, 0.75)';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(36, 36, 528, 728);
+
+      ctx.fillStyle = '#fdfbf7';
+      ctx.font = 'bold 34px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, 300, 400);
+
+      ctx.font = '20px monospace';
+      ctx.fillStyle = '#e8c97a';
+      ctx.fillText(`FRAME ${slotIdx + 1} / 4`, 300, 448);
+
+      return c.toDataURL('image/jpeg', 0.92);
+    }
+
+    function captureCurrentFrame() {
+      const c = document.createElement('canvas');
+      c.width = 600;
+      c.height = 800;
+      const ctx = c.getContext('2d');
+
+      if (state.cameraReady && videoEl.readyState >= 2) {
+        drawVideoWithZoom(ctx, videoEl, 600, 800, state.mirror, state.zoomLevel);
+        return c.toDataURL('image/jpeg', 0.92);
+      }
+      return generateHolidayDemoShot(state.targetSlotIndex);
+    }
+
+    function triggerFlash() {
+      const flash = document.getElementById('flash-overlay');
+      if (!flash) return;
+      flash.classList.remove('flash-active');
+      void flash.offsetWidth;
+      flash.classList.add('flash-active');
+    }
+
+    function commitPhotoToSlot(side, idx, dataUrl) {
+      state[side][idx] = dataUrl;
+      state.justCapturedKey = `${side}-${idx}`;
+      triggerFlash();
+      playShutterChime();
+
+      // Advance targetSlotIndex to next empty slot on activeSide
+      const arr = state[side];
+      const nextEmpty = arr.findIndex(v => v === null);
+      if (nextEmpty !== -1) {
+        state.targetSlotIndex = nextEmpty;
+      } else {
+        state.targetSlotIndex = (idx + 1) % 4;
+      }
+
+      renderGrid();
+      updateUI();
+    }
+
+    function runCountdownAndCapture(seconds, callback) {
+      if (state.isBusy) return;
+      state.isBusy = true;
+      state.countdownSlot = { side: state.activeSide, index: state.targetSlotIndex };
+      let rem = seconds;
+      state.countdownValue = rem;
+      playBeep(false);
+      renderGrid();
+
+      const interval = setInterval(() => {
+        rem -= 1;
+        if (rem > 0) {
+          state.countdownValue = rem;
+          playBeep(false);
+          renderGrid();
+        } else {
+          clearInterval(interval);
+          state.countdownValue = null;
+          state.countdownSlot = null;
+          state.isBusy = false;
+          const img = captureCurrentFrame();
+          commitPhotoToSlot(state.activeSide, state.targetSlotIndex, img);
+          if (typeof callback === 'function') callback();
+        }
+      }, 850);
+    }
+
+    function triggerSingleCapture() {
+      if (state.isBusy) return;
+      if (state.tapTimerMode) {
+        runCountdownAndCapture(3);
+      } else {
+        const img = captureCurrentFrame();
+        commitPhotoToSlot(state.activeSide, state.targetSlotIndex, img);
+      }
+    }
+
+    function startFourShotAuto() {
+      if (state.isBusy) return;
+      const side = state.activeSide;
+      const firstEmpty = state[side].findIndex(v => v === null);
+      state.targetSlotIndex = firstEmpty !== -1 ? firstEmpty : 0;
+
+      let count = 0;
+      function nextStep() {
+        if (count >= 4) {
+          showToast('All 4 shots captured! 🎄', '✨');
+          return;
+        }
+        count += 1;
+        runCountdownAndCapture(3, () => {
+          if (count < 4) {
+            setTimeout(nextStep, 450);
+          } else {
+            showToast('4-Shot strip complete! 🎄', '✨');
+          }
+        });
+      }
+      nextStep();
+    }
+
+    // =========================================================
+    // 6. ROCK-SOLID DOUBLE-TAP / DOUBLE-CLICK DETECTOR
+    // =========================================================
+    function spawnTapVisuals(x, y) {
+      const ripple = document.createElement('div');
+      ripple.className = 'tap-ripple';
+      ripple.style.left = `${x}px`;
+      ripple.style.top = `${y}px`;
+      document.body.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 700);
+
+      const badge = document.createElement('div');
+      badge.className = 'snap-badge';
+      badge.textContent = state.tapTimerMode ? '⏱️ 3s TIMER!' : '📸 SNAP!';
+      badge.style.left = `${x}px`;
+      badge.style.top = `${y}px`;
+      document.body.appendChild(badge);
+      setTimeout(() => badge.remove(), 900);
+    }
+
+    function isInteractiveElement(target) {
+      if (!target || !target.closest) return false;
+      return Boolean(
+        target.closest('button, input, textarea, select, a, [contenteditable="true"], .modal-box')
+      );
+    }
+
+    function setupDoubleTap() {
+      let lastTapTime = 0;
+      let lastTapX = 0;
+      let lastTapY = 0;
+
+      // Mobile & pointer devices
+      document.addEventListener('pointerup', (e) => {
+        if (e.pointerType === 'mouse') return; // Handled cleanly by dblclick on desktop
+        if (isInteractiveElement(e.target)) return;
+        if (document.querySelector('.modal-overlay.open')) return;
+
+        const now = Date.now();
+        const dt = now - lastTapTime;
+        const dist = Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY);
+
+        if (dt > 40 && dt < 340 && dist < 55) {
+          lastTapTime = 0;
+          spawnTapVisuals(e.clientX, e.clientY);
+          triggerSingleCapture();
+        } else {
+          lastTapTime = now;
+          lastTapX = e.clientX;
+          lastTapY = e.clientY;
+        }
+      }, { passive: true });
+
+      // Desktop double-click
+      document.addEventListener('dblclick', (e) => {
+        if (isInteractiveElement(e.target)) return;
+        if (document.querySelector('.modal-overlay.open')) return;
+        spawnTapVisuals(e.clientX, e.clientY);
+        triggerSingleCapture();
+      });
+    }
+
+    // =========================================================
+    // 7. GRID RENDERING & SLOT ACTIONS
+    // =========================================================
+    function renderGrid() {
+      const grid = document.getElementById('slots-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      const filterClass = `flt-${state.filter}`;
+
+      for (let row = 0; row < 4; row++) {
+        ['left', 'right'].forEach((side) => {
+          const slot = document.createElement('div');
+          slot.className = 'slot-cell';
+          const imgSrc = state[side][row];
+          const isTarget = state.activeSide === side && state.targetSlotIndex === row;
+          const isCountingDown =
+            state.countdownSlot &&
+            state.countdownSlot.side === side &&
+            state.countdownSlot.index === row;
+
+          if (imgSrc) {
+            const img = document.createElement('img');
+            img.src = imgSrc;
+            img.alt = `${side} photo ${row + 1}`;
+            img.className = filterClass;
+            if (state.justCapturedKey === `${side}-${row}`) {
+              img.classList.add('film-develop');
+              state.justCapturedKey = null;
+            }
+            slot.appendChild(img);
+          } else if (isTarget) {
+            if (state.cameraReady) {
+              const liveCanvas = document.createElement('canvas');
+              liveCanvas.id = 'active-live-canvas';
+              liveCanvas.width = 360;
+              liveCanvas.height = 480;
+              liveCanvas.className = filterClass;
+              slot.appendChild(liveCanvas);
+            } else {
+              const fb = document.createElement('div');
+              fb.className = 'fallback-overlay';
+              fb.innerHTML = `
+                <span style="font-size: 9px; color: #e8c97a; font-family: monospace;">CAMERA OFF</span>
+                <button type="button" class="fallback-mini-btn" onclick="event.stopPropagation(); openSingleUpload('${side}', ${row})">⬆️ Upload</button>
+                <button type="button" class="fallback-mini-btn" onclick="event.stopPropagation(); useDemoInSlot('${side}', ${row})">🎄 Demo Shot</button>
+              `;
+              slot.appendChild(fb);
+            }
+
+            const vf = document.createElement('div');
+            vf.className = 'vf-frame';
+            vf.innerHTML = `
+              <div class="vf-bar">
+                <span class="vf-mark tl"></span>
+                <span class="vf-tag">LIVE ${row + 1}/4</span>
+                <span class="vf-mark tr"></span>
+              </div>
+              <div class="vf-bar">
+                <span class="vf-mark bl"></span>
+                <span class="vf-mark br"></span>
+              </div>
+            `;
+            slot.appendChild(vf);
+          } else {
+            const emptyLabel = document.createElement('span');
+            emptyLabel.className = 'font-mono';
+            emptyLabel.style.cssText = 'font-size: 9px; color: rgba(253,251,247,0.28);';
+            emptyLabel.textContent = `${side.toUpperCase()} ${row + 1}`;
+            slot.appendChild(emptyLabel);
+          }
+
+          if (isCountingDown && state.countdownValue !== null) {
+            const cd = document.createElement('div');
+            cd.className = 'timer-overlay';
+            cd.innerHTML = `<span class="timer-digit">${state.countdownValue}</span>`;
+            slot.appendChild(cd);
+          }
+
+          slot.addEventListener('click', () => handleSlotClick(side, row));
+          grid.appendChild(slot);
+        });
+      }
+    }
+
+    function handleSlotClick(side, row) {
+      if (state.isBusy) return;
+      state.activeSide = side;
+      state.targetSlotIndex = row;
+      updateUI();
+
+      if (state[side][row]) {
+        state.selectedModalSlot = { side, index: row };
+        document.getElementById('slot-modal-heading').textContent =
+          `${side === 'left' ? 'Left Half' : 'Right Half'} — Frame ${row + 1}`;
+        document.getElementById('slot-modal').classList.add('open');
+      } else {
+        renderGrid();
+      }
+    }
+
+    function retakeChosenSlot() {
+      const { side, index } = state.selectedModalSlot;
+      closeModal('slot-modal');
+      state.activeSide = side;
+      state.targetSlotIndex = index;
+      state[side][index] = null;
+      renderGrid();
+      updateUI();
+    }
+
+    function uploadIntoChosenSlot() {
+      const { side, index } = state.selectedModalSlot;
+      closeModal('slot-modal');
+      openSingleUpload(side, index);
+    }
+
+    function demoShotIntoChosenSlot() {
+      const { side, index } = state.selectedModalSlot;
+      closeModal('slot-modal');
+      useDemoInSlot(side, index);
+    }
+
+    function clearChosenSlot() {
+      const { side, index } = state.selectedModalSlot;
+      closeModal('slot-modal');
+      state[side][index] = null;
+      state.activeSide = side;
+      state.targetSlotIndex = index;
+      renderGrid();
+      updateUI();
+    }
+
+    function useDemoInSlot(side, index) {
+      const demo = generateHolidayDemoShot(index);
+      commitPhotoToSlot(side, index, demo);
+    }
+
+    // =========================================================
+    // 8. FILE UPLOADS (BATCH & SINGLE)
+    // =========================================================
+    let pendingSingleTarget = null;
+
+    function openBatchUpload() {
+      const input = document.getElementById('batch-picker');
+      input.value = '';
+      input.click();
+    }
+
+    function openSingleUpload(side, index) {
+      pendingSingleTarget = { side, index };
+      const input = document.getElementById('single-picker');
+      input.value = '';
+      input.click();
+    }
+
+    function readFileAsCroppedDataUrl(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const c = document.createElement('canvas');
+            c.width = 600;
+            c.height = 800;
+            const ctx = c.getContext('2d');
+            drawVideoCover(ctx, img, 600, 800, false);
+            resolve(c.toDataURL('image/jpeg', 0.9));
+          };
+          img.onerror = () => resolve(null);
+          img.src = ev.target.result;
+        };
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleBatchUpload(e) {
+      const files = Array.from(e.target.files || []).slice(0, 4);
+      if (!files.length) return;
+      const side = state.activeSide;
+      let slotPtr = state.targetSlotIndex;
+
+      for (const f of files) {
+        const dataUrl = await readFileAsCroppedDataUrl(f);
+        if (dataUrl) {
+          state[side][slotPtr] = dataUrl;
+          slotPtr = (slotPtr + 1) % 4;
+        }
+      }
+      const nextEmpty = state[side].findIndex(v => v === null);
+      state.targetSlotIndex = nextEmpty !== -1 ? nextEmpty : 0;
+      renderGrid();
+      updateUI();
+      showToast(`Uploaded ${files.length} photo(s)!`, '⬆️');
+    }
+
+    async function handleSingleUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file || !pendingSingleTarget) return;
+      const dataUrl = await readFileAsCroppedDataUrl(file);
+      if (dataUrl) {
+        commitPhotoToSlot(pendingSingleTarget.side, pendingSingleTarget.index, dataUrl);
+      }
+      pendingSingleTarget = null;
+    }
+
+    // =========================================================
+    // 9. UI CONTROLS, QUOTES, THEMES & FILTERS
+    // =========================================================
+    function switchSide(side) {
+      if (state.isBusy) return;
+      state.activeSide = side;
+      const firstEmpty = state[side].findIndex(v => v === null);
+      state.targetSlotIndex = firstEmpty !== -1 ? firstEmpty : 0;
+      renderGrid();
+      updateUI();
+    }
+
+    function setTapTimerMode(isTimer) {
+      state.tapTimerMode = isTimer;
+      document.getElementById('dt-mode-instant').classList.toggle('active', !isTimer);
+      document.getElementById('dt-mode-3s').classList.toggle('active', isTimer);
+    }
+
+    function setZoomLevel(val) {
+      const clamped = Math.max(0.55, Math.min(2.0, Number(val) || 0.75));
+      state.zoomLevel = clamped;
+
+      const slider = document.getElementById('zoom-slider');
+      if (slider) slider.value = clamped;
+
+      const label = document.getElementById('zoom-value-label');
+      if (label) {
+        const tag = clamped < 0.95 ? 'Wide' : clamped <= 1.1 ? 'Normal' : 'Close';
+        label.textContent = `${clamped.toFixed(2)}x (${tag})`;
+      }
+
+      const b065 = document.getElementById('z-btn-065');
+      const b100 = document.getElementById('z-btn-100');
+      const b140 = document.getElementById('z-btn-140');
+      if (b065) b065.classList.toggle('active', Math.abs(clamped - 0.65) < 0.03);
+      if (b100) b100.classList.toggle('active', Math.abs(clamped - 1.0) < 0.03);
+      if (b140) b140.classList.toggle('active', Math.abs(clamped - 1.4) < 0.03);
+    }
+
+    function setStripTheme(theme) {
+      state.stripTheme = theme;
+      const strip = document.getElementById('photo-strip');
+      strip.classList.remove('strip-theme-ivory', 'strip-theme-candy', 'strip-theme-pine');
+      strip.classList.add(`strip-theme-${theme}`);
+
+      ['ivory', 'candy', 'pine'].forEach((t) => {
+        document.getElementById(`theme-${t}`).classList.toggle('active', t === theme);
+      });
+    }
+
+    function setFilter(flt) {
+      state.filter = flt;
+      document.getElementById('active-filter-name').textContent = FILTER_LABELS[flt] || 'COLOR';
+      ['color', 'warm', 'dreamy', 'vintage', 'bw'].forEach((f) => {
+        document.getElementById(`flt-${f}`).classList.toggle('active', f === flt);
+      });
+      renderGrid();
+    }
+
+    function applyQuotePreset(text) {
+      document.getElementById('right-caption').textContent = text;
+    }
+
+    function toggleSnow() {
+      state.snowEnabled = !state.snowEnabled;
+      document.getElementById('toggle-snow').classList.toggle('on', state.snowEnabled);
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById('toggle-sound').classList.toggle('on', state.soundEnabled);
+    }
+
+    function toggleMirror() {
+      state.mirror = !state.mirror;
+      document.getElementById('toggle-mirror').classList.toggle('on', state.mirror);
+    }
+
+    function clearCurrentSide() {
+      if (state.isBusy) return;
+      state[state.activeSide] = [null, null, null, null];
+      state.targetSlotIndex = 0;
+      renderGrid();
+      updateUI();
+      showToast(`Cleared ${state.activeSide} half`, '🧹');
+    }
+
+    function resetAll() {
+      if (state.isBusy) return;
+      state.left = [null, null, null, null];
+      state.right = [null, null, null, null];
+      state.activeSide = 'left';
+      state.targetSlotIndex = 0;
+      try {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      } catch (e) {}
+      renderGrid();
+      updateUI();
+      showToast('Booth reset!', '🎄');
+    }
+
+    function updateUI() {
+      const lCount = state.left.filter(Boolean).length;
+      const rCount = state.right.filter(Boolean).length;
+
+      const btnLeft = document.getElementById('btn-side-left');
+      const btnRight = document.getElementById('btn-side-right');
+      btnLeft.textContent = `Left Half (${lCount}/4)`;
+      btnRight.textContent = `Right Half (${rCount}/4)`;
+      btnLeft.classList.toggle('active', state.activeSide === 'left');
+      btnRight.classList.toggle('active', state.activeSide === 'right');
+
+      document.getElementById('shutter-label').textContent =
+        `Take Photo (Slot ${state.targetSlotIndex + 1}/4)`;
+      document.getElementById('total-count-badge').textContent =
+        `${lCount + rCount} / 8 PHOTOS`;
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('open');
+    }
+
+    let toastTimer = null;
+    function showToast(msg, emoji = '🎄') {
+      const banner = document.getElementById('toast-banner');
+      document.getElementById('toast-text').textContent = msg;
+      document.getElementById('toast-emoji').textContent = emoji;
+      banner.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => banner.classList.remove('show'), 3200);
+    }
+
+    // =========================================================
+    // 10. LONG-DISTANCE LINK SHARING (LIGHTWEIGHT THUMBNAILS)
+    // =========================================================
+    function compressThumbnailForUrl(dataUrl) {
+      return new Promise((resolve) => {
+        if (!dataUrl) return resolve(null);
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          c.width = 135;
+          c.height = 180;
+          const ctx = c.getContext('2d');
+          drawVideoCover(ctx, img, 135, 180, false);
+          resolve(c.toDataURL('image/jpeg', 0.52));
+        };
+        img.onerror = () => resolve(null);
+        img.src = dataUrl;
+      });
+    }
+
+    async function openShareModal() {
+      showToast('Creating share link...', '💌');
+      const lThumbs = await Promise.all(state.left.map(compressThumbnailForUrl));
+      const rThumbs = await Promise.all(state.right.map(compressThumbnailForUrl));
+
+      const payload = {
+        s: state.activeSide,
+        l: lThumbs,
+        r: rThumbs,
+        t: state.stripTheme,
+        f: state.filter,
+        lc: document.getElementById('left-caption').innerText.trim(),
+        rc: document.getElementById('right-caption').innerText.trim(),
+        fc: document.getElementById('strip-footer-text').innerText.trim()
+      };
+
+      try {
+        const json = JSON.stringify(payload);
+        const encoded = btoa(unescape(encodeURIComponent(json)));
+        const baseUrl = window.location.href.split('#')[0];
+        const shareUrl = `${baseUrl}#booth=${encoded}`;
+        document.getElementById('share-link-input').value = shareUrl;
+        document.getElementById('share-modal').classList.add('open');
+      } catch (err) {
+        showToast('Could not generate link', '⚠️');
+      }
+    }
+
+    function copyShareLink() {
+      const input = document.getElementById('share-link-input');
+      if (!input) return;
+      input.select();
+      input.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('Link copied! Send it to your partner 💌', '✅');
+      } catch (e) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(input.value).then(() => {
+            showToast('Link copied! Send it to your partner 💌', '✅');
+          });
+        }
+      }
+    }
+
+    function hydrateFromUrlHash() {
+      try {
+        const hash = window.location.hash || '';
+        if (!hash.startsWith('#booth=')) return;
+        const encoded = hash.slice(7);
+        const json = decodeURIComponent(escape(atob(encoded)));
+        const data = JSON.parse(json);
+
+        if (Array.isArray(data.l)) state.left = data.l.slice(0, 4);
+        if (Array.isArray(data.r)) state.right = data.r.slice(0, 4);
+        if (data.t) setStripTheme(data.t);
+        if (data.f) setFilter(data.f);
+        if (data.lc) document.getElementById('left-caption').innerText = data.lc;
+        if (data.rc) document.getElementById('right-caption').innerText = data.rc;
+        if (data.fc) document.getElementById('strip-footer-text').innerText = data.fc;
+
+        // Automatically switch to partner's opposite half
+        const nextSide = data.s === 'left' ? 'right' : 'left';
+        switchSide(nextSide);
+        showToast('Partner photos loaded! Your turn to snap ✨', '🎄');
+      } catch (e) {
+        // Ignore invalid hashes safely
+      }
+    }
+
+    // =========================================================
+    // 11. HIGH-RES PNG EXPORT & MOBILE SAVE SHEET
+    // =========================================================
+    let exportCache = { blob: null, objectUrl: null, dataUrl: null, filename: 'Couple-Cam-Holiday-Strip.png' };
+
+    function loadImageSafe(src) {
+      return new Promise((resolve) => {
+        if (!src) return resolve(null);
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
+      });
+    }
+
+    function triggerBlobDownload() {
+      if (!exportCache.objectUrl && !exportCache.dataUrl) return;
+      try {
+        const a = document.createElement('a');
+        a.href = exportCache.objectUrl || exportCache.dataUrl;
+        a.download = exportCache.filename;
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => a.remove(), 250);
+        showToast('Downloading Couple-Cam-Holiday-Strip.png...', '⬇️');
+      } catch (e) {
+        showToast('Long-press the image above -> Save to Photos', '📲');
+      }
+    }
+
+    async function shareExportedFile() {
+      if (!exportCache.blob) {
+        triggerBlobDownload();
+        return;
+      }
+      try {
+        const file = new File([exportCache.blob], exportCache.filename, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: 'Couple Cam — Holiday Strip',
+            text: 'Our Couple Cam Christmas photo strip 🎄✦'
+          });
+          return;
+        }
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
+      triggerBlobDownload();
+    }
+
+    async function exportPhotoStrip() {
+      const total = state.left.filter(Boolean).length + state.right.filter(Boolean).length;
+      if (total === 0) {
+        showToast('Take or upload at least 1 photo first!', '📸');
+        return;
+      }
+
+      showToast('Rendering high-res photo strip...', '🎞️');
+
+      const W = 1200;
+      const H = 1960;
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      function roundPath(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      // 1. Background Theme
+      if (state.stripTheme === 'pine') {
+        const g = ctx.createLinearGradient(0, 0, W, H);
+        g.addColorStop(0, '#132a21');
+        g.addColorStop(1, '#0a1812');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+      } else if (state.stripTheme === 'candy') {
+        ctx.fillStyle = '#fbf7ef';
+        ctx.fillRect(0, 0, W, H);
+        const stripes = [
+          { c: '#fbf7ef', w: 28 },
+          { c: '#9e2a2b', w: 24 },
+          { c: '#fbf7ef', w: 24 },
+          { c: '#d4af37', w: 12 }
+        ];
+        const step = stripes.reduce((s, item) => s + item.w, 0);
+        for (let sx = -H; sx < W + H; sx += step) {
+          let cur = sx;
+          for (const st of stripes) {
+            ctx.fillStyle = st.c;
+            ctx.beginPath();
+            ctx.moveTo(cur, 0);
+            ctx.lineTo(cur + st.w, 0);
+            ctx.lineTo(cur + st.w - H, H);
+            ctx.lineTo(cur - H, H);
+            ctx.closePath();
+            ctx.fill();
+            cur += st.w;
+          }
+        }
+        ctx.fillStyle = '#fbf7ef';
+        roundPath(54, 54, W - 108, H - 108, 16);
+        ctx.fill();
+      } else {
+        const g = ctx.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, '#fbf7ef');
+        g.addColorStop(1, '#f4ecdc');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      // 2. Double Gold Border & Corner Stars
+      ctx.strokeStyle = 'rgba(212, 175, 55, 0.88)';
+      ctx.lineWidth = 4;
+      roundPath(28, 28, W - 56, H - 56, 14);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(212, 175, 55, 0.42)';
+      ctx.lineWidth = 2;
+      roundPath(40, 40, W - 80, H - 80, 10);
+      ctx.stroke();
+
+      ctx.fillStyle = '#d4af37';
+      ctx.font = '32px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('✦', 34, 34);
+      ctx.fillText('✦', W - 34, 34);
+      ctx.fillText('✦', 34, H - 34);
+      ctx.fillText('✦', W - 34, H - 34);
+
+      // 3. Inner Photo Mat
+      const padX = 82;
+      const padTop = 82;
+      const gridW = W - padX * 2;
+      const gridH = 1700;
+      ctx.fillStyle = state.stripTheme === 'pine' ? '#060f0b' : '#0d1d17';
+      roundPath(padX, padTop, gridW, gridH, 16);
+      ctx.fill();
+
+      // 4. Draw 8 Slots with Object-Fit Cover & Filter
+      const innerPad = 24;
+      const gap = 24;
+      const cellW = Math.floor((gridW - innerPad * 2 - gap) / 2);
+      const cellH = Math.floor((gridH - innerPad * 2 - gap * 3) / 4);
+
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 2; c++) {
+          const src = c === 0 ? state.left[r] : state.right[r];
+          const x = padX + innerPad + c * (cellW + gap);
+          const y = padTop + innerPad + r * (cellH + gap);
+
+          ctx.save();
+          roundPath(x, y, cellW, cellH, 12);
+          ctx.clip();
+
+          if (src) {
+            const img = await loadImageSafe(src);
+            if (img) {
+              ctx.filter = CSS_FILTERS[state.filter] || 'none';
+              // Draw onto temp subcanvas at cellW x cellH for crisp cover crop
+              const sub = document.createElement('canvas');
+              sub.width = cellW;
+              sub.height = cellH;
+              drawVideoCover(sub.getContext('2d'), img, cellW, cellH, false);
+              ctx.drawImage(sub, x, y);
+            } else {
+              ctx.fillStyle = '#10241c';
+              ctx.fillRect(x, y, cellW, cellH);
+            }
+          } else {
+            ctx.fillStyle = '#10241c';
+            ctx.fillRect(x, y, cellW, cellH);
+          }
+          ctx.restore();
+        }
+      }
+
+      // 5. Strip Footer Caption
+      const footerLeft = document.getElementById('strip-footer-text').innerText.trim();
+      const footerY = padTop + gridH + 74;
+
+      ctx.fillStyle = state.stripTheme === 'pine' ? '#f3dfb0' : '#132a21';
+      ctx.font = 'bold 26px monospace';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(footerLeft, padX + 6, footerY);
+
+      ctx.font = 'italic bold 34px Georgia, serif';
+      ctx.textAlign = 'right';
+      ctx.fillText('Holiday ✦', W - padX - 6, footerY);
+
+      // 6. Export Blob + DataURL & Open Mobile Save Modal
+      if (exportCache.objectUrl) {
+        try { URL.revokeObjectURL(exportCache.objectUrl); } catch (e) {}
+      }
+
+      let dataUrl = '';
+      try { dataUrl = canvas.toDataURL('image/png'); } catch (e) {}
+
+      const blob = await new Promise((resolve) => {
+        try {
+          canvas.toBlob((b) => resolve(b), 'image/png');
+        } catch (e) {
+          resolve(null);
+        }
+      });
+
+      const objectUrl = blob ? URL.createObjectURL(blob) : dataUrl;
+      exportCache = {
+        blob,
+        objectUrl,
+        dataUrl,
+        filename: 'Couple-Cam-Holiday-Strip.png'
+      };
+
+      const previewImg = document.getElementById('export-preview-img');
+      previewImg.src = dataUrl || objectUrl;
+      document.getElementById('export-modal').classList.add('open');
+      triggerBlobDownload();
+    }
+
+    // =========================================================
+    // 12. BOOTSTRAP ON LOAD
+    // =========================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      initSnow();
+      setupDoubleTap();
+      hydrateFromUrlHash();
+      setZoomLevel(state.zoomLevel);
+      renderGrid();
+      updateUI();
+      initCamera();
+    });
+  </script>
+</body>
+</html>
